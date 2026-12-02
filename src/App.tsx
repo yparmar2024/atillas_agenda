@@ -8,8 +8,9 @@ import { FocusRoom } from './pages/FocusRoom';
 import { Dialog } from './components/Dialog';
 import { TaskDialog } from './features/tasks/TaskDialog';
 import type { Task, Status } from './features/tasks/model';
+import { purchaseItem } from './features/wardrobe/progression';
 import { useTimer } from './hooks/useTimer';
-import { appConfig, sessionReward } from './config';
+import { appConfig, sessionReward, type ItemId } from './config';
 import {
   deleteTask,
   moveTask as moveTaskToStatus,
@@ -20,6 +21,8 @@ export function App() {
   const [view, setView] = useState<View>('workspace');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [points, setPoints] = useState(0);
+  const [xp, setXp] = useState(0);
+  const [ownedItemIds, setOwnedItemIds] = useState<ItemId[]>(['jersey']);
   const [celebrate, setCelebrate] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | undefined>();
   const [deletingTask, setDeletingTask] = useState<Task>();
@@ -55,7 +58,10 @@ export function App() {
   const moveTask = (task: Task, status: Status) => {
     const result = moveTaskToStatus(tasks, task.id, status);
     setTasks(result.tasks);
-    if (result.points) reward(result.points);
+    if (result.xp) {
+      setXp((xp) => xp + result.xp);
+      setCelebrate(true);
+    }
   };
   return (
     <>
@@ -92,7 +98,18 @@ export function App() {
             celebrate={celebrate}
           />
         ) : (
-          <Wardrobe equippedItems={equippedItems} onEquip={setEquippedItems} />
+          <Wardrobe
+            equippedItems={equippedItems}
+            onEquip={setEquippedItems}
+            points={points}
+            xp={xp}
+            ownedItemIds={ownedItemIds}
+            onPurchase={(id) => {
+              const result = purchaseItem(points, xp, ownedItemIds, id);
+              setPoints(result.points);
+              setOwnedItemIds(result.ownedItemIds);
+            }}
+          />
         )}
       </AppShell>
       {modal && (
@@ -100,8 +117,10 @@ export function App() {
           task={editingTask}
           onCreate={(task) => {
             setTasks((tasks) => saveTask(tasks, task));
-            if (!editingTask && task.status === 'done')
-              reward(appConfig.rewards.task);
+            if (!editingTask && task.status === 'done') {
+              setXp((xp) => xp + appConfig.rewards.task);
+              setCelebrate(true);
+            }
           }}
           onClose={closeDialog}
         />

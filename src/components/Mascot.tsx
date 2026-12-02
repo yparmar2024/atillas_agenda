@@ -95,12 +95,25 @@ export function Mascot({
               </text>
             </g>
           )}
+          {equippedItems.neck === 'bow-tie' && (
+            <g fill="#a32638">
+              <path d="M113 111l-13-7v14z" />
+              <path d="M113 111l13-7v14z" />
+              <circle cx="113" cy="111" r="3" />
+            </g>
+          )}
           <g className="duck-head">
             <path
               d="M101 108C78 95 76 62 89 42c12-20 42-25 62-13 23 13 26 48 9 68-13 16-39 20-59 11z"
               fill="#fffdf5"
             />
             <path d="M99 31l-7-15 20 8 13-16 6 18" fill="#fffdf5" />
+            {equippedItems.head === 'bucket-hat' && (
+              <g fill="#6d8d75">
+                <path d="M88 36l6-23q20-12 43 2l8 24z" />
+                <path d="M81 37q30-9 73 4-2 8-12 7-32-10-57-3z" />
+              </g>
+            )}
             <g className="duck-eye">
               <ellipse
                 cx="143"
