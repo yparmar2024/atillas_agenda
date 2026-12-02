@@ -1,13 +1,15 @@
 import { Check, Pencil, Sparkles, X } from 'lucide-react';
 import { appConfig } from '../../config';
-import type { Task } from './model';
+import type { Status, Task } from './model';
 import '../../styles/tasks.css';
 type Props = {
   task: Task;
   onEdit: (task: Task) => void;
   onDelete: (id: string) => void;
+  onMove: (status: Status) => void;
+  statusRef: (element: HTMLSelectElement | null) => void;
 };
-export function TaskCard({ task, onEdit, onDelete }: Props) {
+export function TaskCard({ task, onEdit, onDelete, onMove, statusRef }: Props) {
   return (
     <article
       className="task"
@@ -19,7 +21,25 @@ export function TaskCard({ task, onEdit, onDelete }: Props) {
         {task.subject}
       </div>
       <h4>{task.title}</h4>
+      {task.dueDate && (
+        <p className="task-notes">
+          Due <time dateTime={task.dueDate}>{task.dueDate}</time>
+        </p>
+      )}
       {task.notes && <p className="task-notes">{task.notes}</p>}
+      <label className="task-status">
+        Status
+        <select
+          ref={statusRef}
+          aria-label={`Status for ${task.title}`}
+          value={task.status}
+          onChange={(event) => onMove(event.target.value as Status)}
+        >
+          <option value="todo">To do</option>
+          <option value="doing">In progress</option>
+          <option value="done">Done</option>
+        </select>
+      </label>
       <div className="task-footer">
         <span>
           {task.rewarded ? (

@@ -104,3 +104,21 @@
   max-height: 126px;
   overflow-y: auto;
 }
+
+.task-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: #536273;
+  font-size: 13px;
+}
+.task-status select {
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid #cdd5dd;
+  border-radius: 4px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}

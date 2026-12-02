@@ -11,9 +11,11 @@ type Props = {
 };
 export function TaskDialog({ onCreate, onClose, task }: Props) {
   const [title, setTitle] = useState(task?.title ?? '');
+  const [titleError, setTitleError] = useState(false);
   const [subject, setSubject] = useState(
     task?.subject ?? appConfig.taskCategories[0],
   );
+  const [dueDate, setDueDate] = useState(task?.dueDate ?? '');
   const [notes, setNotes] = useState(task?.notes ?? '');
   const [status, setStatus] = useState<Status>(task?.status ?? 'todo');
   return (
@@ -33,13 +35,19 @@ export function TaskDialog({ onCreate, onClose, task }: Props) {
           : 'Give your task a name. The rest is up to you.'}
       </p>
       <form
+        noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          if (!title.trim()) {
+            setTitleError(true);
+            return;
+          }
           const created = createTask({
             id: task?.id ?? crypto.randomUUID(),
             title: title.trim(),
             subject,
             notes: notes.trim(),
+            dueDate: dueDate || undefined,
             status,
           });
           if (!created) return;
@@ -57,9 +65,19 @@ export function TaskDialog({ onCreate, onClose, task }: Props) {
             required
             maxLength={120}
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            aria-invalid={titleError}
+            aria-describedby={titleError ? 'task-name-error' : undefined}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              setTitleError(false);
+            }}
             placeholder="What do you need to do?"
           />
+          {titleError && (
+            <span id="task-name-error" className="field-error" role="alert">
+              Enter a task name.
+            </span>
+          )}
         </label>
         <div className="form-row">
           <label>
@@ -87,6 +105,14 @@ export function TaskDialog({ onCreate, onClose, task }: Props) {
             </label>
           )}
         </div>
+        <label>
+          Due date <span className="field-hint">Optional</span>
+          <input
+            type="date"
+            value={dueDate}
+            onChange={(event) => setDueDate(event.target.value)}
+          />
+        </label>
         <label>
           Notes <span className="field-hint">Optional</span>
           <textarea
