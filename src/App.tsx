@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AccountGate } from './features/account/AccountGate';
+import { supabase } from './features/account/client';
 import { Sparkles } from 'lucide-react';
 import { AppShell, type View } from './components/AppShell';
 import { Workspace } from './pages/Workspace';
@@ -17,6 +19,13 @@ import {
   saveTask,
 } from './features/tasks/operations';
 export function App() {
+  return (
+    <AccountGate>
+      {(userId) => <WorkspaceApp key={userId ?? 'local'} userId={userId} />}
+    </AccountGate>
+  );
+}
+function WorkspaceApp({ userId }: { userId: string | null }) {
   const [equippedItems, setEquippedItems] = useState<EquippedItems>({});
   const [view, setView] = useState<View>('workspace');
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -29,6 +38,79 @@ export function App() {
   const [modal, setModal] = useState(false);
   const [night, setNight] = useState(false);
   const [notice, setNotice] = useState('');
+  const [dataLoading, setDataLoading] = useState(!!userId);
+  const [dataError, setDataError] = useState('');
+  const [loaded, setLoaded] = useState(!userId);
+  const [retryAction, setRetryAction] = useState<{
+    name: string;
+    args: Record<string, unknown>;
+  }>();
+  const queue = useRef(Promise.resolve());
+  const load = useCallback(async () => {
+    if (!supabase || !userId) return;
+    const init = await supabase.rpc('ensure_progress');
+    if (init.error) throw init.error;
+    const [progress, taskRows] = await Promise.all([
+      supabase.from('progress').select('*').eq('user_id', userId).single(),
+      supabase.from('tasks').select('*').eq('user_id', userId),
+    ]);
+    if (progress.error) throw progress.error;
+    if (taskRows.error) throw taskRows.error;
+    setLoaded(true);
+    setPoints(progress.data.points);
+    setXp(progress.data.xp);
+    setOwnedItemIds(progress.data.owned);
+    setEquippedItems(progress.data.equipped);
+    setTasks(
+      taskRows.data.map((row) => ({
+        id: row.id,
+        title: row.title,
+        notes: row.notes ?? undefined,
+        subject: row.subject,
+        status: row.status,
+        rewarded: row.rewarded,
+        dueDate: row.due_date ?? undefined,
+      })),
+    );
+  }, [userId]);
+  useEffect(() => {
+    let active = true;
+    if (userId)
+      void load()
+        .catch((error: Error) => {
+          if (active) setDataError(error.message);
+        })
+        .finally(() => {
+          if (active) setDataLoading(false);
+        });
+    return () => {
+      active = false;
+    };
+  }, [userId, load]);
+  const mutate = useCallback(
+    (name: string, args: Record<string, unknown>) => {
+      if (!supabase || !userId) return;
+      const client = supabase;
+      queue.current = queue.current.then(async () => {
+        setDataError('');
+        const { error } = await client.rpc(name, args);
+        if (error) {
+          setRetryAction({ name, args });
+          setDataError(`Could not save: ${error.message}`);
+          return;
+        }
+        setRetryAction(undefined);
+        try {
+          await load();
+        } catch (error) {
+          setDataError(
+            `Saved, but could not refresh: ${(error as Error).message}`,
+          );
+        }
+      });
+    },
+    [userId, load],
+  );
   const reward = useCallback((amount: number) => {
     setPoints((points) => points + amount);
     setCelebrate(true);
@@ -36,12 +118,19 @@ export function App() {
   const completeSession = useCallback(
     (seconds: number) => {
       const earned = sessionReward(seconds);
-      reward(earned);
+      if (userId)
+        void mutate('complete_session', {
+          p_id: crypto.randomUUID(),
+          p_minutes: Math.floor(seconds / 60),
+        });
+      else reward(earned);
       setNotice(
-        `Session complete. Take a breath — you earned ${earned} points.`,
+        userId
+          ? 'Session complete. Saving your points…'
+          : `Session complete. Take a breath — you earned ${earned} points.`,
       );
     },
-    [reward],
+    [reward, userId, mutate],
   );
   const timer = useTimer(completeSession);
   const closeDialog = useCallback(() => setModal(false), []);
@@ -56,6 +145,10 @@ export function App() {
     return () => clearTimeout(timeout);
   }, [notice]);
   const moveTask = (task: Task, status: Status) => {
+    if (userId) {
+      void mutate('move_task', { p_id: task.id, p_status: status });
+      return;
+    }
     const result = moveTaskToStatus(tasks, task.id, status);
     setTasks(result.tasks);
     if (result.xp) {
@@ -63,8 +156,37 @@ export function App() {
       setCelebrate(true);
     }
   };
+  if (dataLoading)
+    return <main className="account-screen">Loading your progress…</main>;
+  if (dataError && !loaded)
+    return (
+      <main className="account-screen" role="alert">
+        {dataError}{' '}
+        <button
+          onClick={() => {
+            setDataLoading(true);
+            setDataError('');
+            void load()
+              .catch((error: Error) => setDataError(error.message))
+              .finally(() => setDataLoading(false));
+          }}
+        >
+          Retry
+        </button>
+      </main>
+    );
   return (
     <>
+      {dataError && (
+        <div className="account-bar" role="alert">
+          {dataError}
+          {retryAction && (
+            <button onClick={() => mutate(retryAction.name, retryAction.args)}>
+              Retry save
+            </button>
+          )}
+        </div>
+      )}
       <AppShell
         view={view}
         onNavigate={setView}
@@ -100,11 +222,26 @@ export function App() {
         ) : (
           <Wardrobe
             equippedItems={equippedItems}
-            onEquip={setEquippedItems}
+            onEquip={(items) => {
+              if (userId) {
+                const slot = (['outfit', 'neck', 'head'] as const).find(
+                  (key) => items[key] !== equippedItems[key],
+                );
+                if (slot)
+                  void mutate('equip_item', {
+                    p_slot: slot,
+                    p_item: items[slot] ?? null,
+                  });
+              } else setEquippedItems(items);
+            }}
             points={points}
             xp={xp}
             ownedItemIds={ownedItemIds}
             onPurchase={(id) => {
+              if (userId) {
+                void mutate('purchase_item', { p_item: id });
+                return;
+              }
               const result = purchaseItem(points, xp, ownedItemIds, id);
               setPoints(result.points);
               setOwnedItemIds(result.ownedItemIds);
@@ -116,6 +253,18 @@ export function App() {
         <TaskDialog
           task={editingTask}
           onCreate={(task) => {
+            if (userId) {
+              void mutate('save_task', {
+                p_id: task.id,
+                p_title: task.title,
+                p_notes: task.notes ?? null,
+                p_subject: task.subject,
+                p_status: task.status,
+                p_due_date: task.dueDate ?? null,
+                p_create: !editingTask,
+              });
+              return;
+            }
             setTasks((tasks) => saveTask(tasks, task));
             if (!editingTask && task.status === 'done') {
               setXp((xp) => xp + appConfig.rewards.task);
@@ -146,7 +295,9 @@ export function App() {
             <button
               className="primary danger"
               onClick={() => {
-                setTasks((tasks) => deleteTask(tasks, deletingTask.id));
+                if (userId)
+                  void mutate('delete_task', { p_id: deletingTask.id });
+                else setTasks((tasks) => deleteTask(tasks, deletingTask.id));
                 setDeletingTask(undefined);
               }}
             >
