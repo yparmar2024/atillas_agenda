@@ -174,3 +174,25 @@ footer span {
     width: 160px;
   }
 }
+
+.board-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: white;
+  color: #536273;
+}
+.board-empty p {
+  margin: 0;
+}
+.board-empty button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

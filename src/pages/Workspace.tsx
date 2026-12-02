@@ -36,6 +36,14 @@ export function Workspace({
           <Plus size={17} /> New task
         </button>
       </div>
+      {tasks.length === 0 && (
+        <div className="board-empty">
+          <p>No tasks yet. Add your first task to get started.</p>
+          <button className="secondary" onClick={onAdd}>
+            <Plus size={17} /> New task
+          </button>
+        </div>
+      )}
       <TaskBoard
         tasks={tasks}
         onMove={onMove}
