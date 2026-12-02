@@ -54,35 +54,35 @@ describe('task operations', () => {
     expect(tasks).toEqual([task, other]);
   });
 
-  it('moves a task to in progress without awarding points', () => {
+  it('moves a task to in progress without awarding XP', () => {
     const result = moveTask([task], task.id, 'doing');
     expect(result).toEqual({
       tasks: [{ ...task, status: 'doing' }],
-      points: 0,
+      xp: 0,
     });
     expect(task.status).toBe('todo');
   });
 
-  it('awards 10 points only on the first move to Done', () => {
+  it('awards 1 XP only on the first move to Done', () => {
     const first = moveTask([task], task.id, 'done');
-    expect(first.points).toBe(10);
+    expect(first.xp).toBe(1);
     expect(first.tasks[0]).toMatchObject({ status: 'done', rewarded: true });
-    expect(moveTask(first.tasks, task.id, 'done').points).toBe(0);
+    expect(moveTask(first.tasks, task.id, 'done').xp).toBe(0);
     const reopened = moveTask(first.tasks, task.id, 'todo');
-    expect(moveTask(reopened.tasks, task.id, 'done').points).toBe(0);
+    expect(moveTask(reopened.tasks, task.id, 'done').xp).toBe(0);
   });
 
   it('marks tasks created in Done as rewarded so they cannot earn again', () => {
     const created = createTask({ ...task, status: 'done' })!;
     expect(created.rewarded).toBe(true);
     const reopened = moveTask([created], created.id, 'doing');
-    expect(moveTask(reopened.tasks, created.id, 'done').points).toBe(0);
+    expect(moveTask(reopened.tasks, created.id, 'done').xp).toBe(0);
   });
 
-  it('ignores a move for an unknown task without awarding points', () => {
+  it('ignores a move for an unknown task without awarding XP', () => {
     expect(moveTask([task], 'missing', 'done')).toEqual({
       tasks: [task],
-      points: 0,
+      xp: 0,
     });
   });
 

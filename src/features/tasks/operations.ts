@@ -19,7 +19,7 @@ export function saveTask(tasks: Task[], task: Task): Task[] {
 
 export function moveTask(tasks: Task[], id: string, status: Status) {
   const task = tasks.find((current) => current.id === id);
-  const points =
+  const xp =
     task && status === 'done' && !task.rewarded ? appConfig.rewards.task : 0;
   return {
     tasks: tasks.map((current) =>
@@ -31,7 +31,7 @@ export function moveTask(tasks: Task[], id: string, status: Status) {
           }
         : current,
     ),
-    points,
+    xp,
   };
 }
 
