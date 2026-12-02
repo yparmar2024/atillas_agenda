@@ -21,6 +21,11 @@ export function TaskCard({ task, onEdit, onDelete, onMove, statusRef }: Props) {
         {task.subject}
       </div>
       <h4>{task.title}</h4>
+      {task.dueDate && (
+        <p className="task-notes">
+          Due <time dateTime={task.dueDate}>{task.dueDate}</time>
+        </p>
+      )}
       {task.notes && <p className="task-notes">{task.notes}</p>}
       <label className="task-status">
         Status
