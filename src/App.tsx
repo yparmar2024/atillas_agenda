@@ -46,6 +46,13 @@ function WorkspaceApp({ userId }: { userId: string | null }) {
     args: Record<string, unknown>;
   }>();
   const queue = useRef(Promise.resolve());
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
   const load = useCallback(async () => {
     if (!supabase || !userId) return;
     const init = await supabase.rpc('ensure_progress');
@@ -92,14 +99,20 @@ function WorkspaceApp({ userId }: { userId: string | null }) {
       if (!supabase || !userId) return;
       const client = supabase;
       queue.current = queue.current.then(async () => {
+        if (!active.current) return;
+        const { data: sessionData } = await client.auth.getSession();
+        if (!active.current || sessionData.session?.user.id !== userId) return;
         setDataError('');
-        const { error } = await client.rpc(name, args);
+        const { error } = await client.rpc(name, { ...args, p_user: userId });
+        if (!active.current) return;
         if (error) {
           setRetryAction({ name, args });
           setDataError(`Could not save: ${error.message}`);
           return;
         }
         setRetryAction(undefined);
+        if (name === 'complete_session')
+          setNotice(`Session complete. You earned ${args.p_minutes} points.`);
         try {
           await load();
         } catch (error) {
