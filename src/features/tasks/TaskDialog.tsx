@@ -11,6 +11,7 @@ type Props = {
 };
 export function TaskDialog({ onCreate, onClose, task }: Props) {
   const [title, setTitle] = useState(task?.title ?? '');
+  const [titleError, setTitleError] = useState(false);
   const [subject, setSubject] = useState(
     task?.subject ?? appConfig.taskCategories[0],
   );
@@ -33,8 +34,13 @@ export function TaskDialog({ onCreate, onClose, task }: Props) {
           : 'Give your task a name. The rest is up to you.'}
       </p>
       <form
+        noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          if (!title.trim()) {
+            setTitleError(true);
+            return;
+          }
           const created = createTask({
             id: task?.id ?? crypto.randomUUID(),
             title: title.trim(),
@@ -57,9 +63,19 @@ export function TaskDialog({ onCreate, onClose, task }: Props) {
             required
             maxLength={120}
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            aria-invalid={titleError}
+            aria-describedby={titleError ? 'task-name-error' : undefined}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              setTitleError(false);
+            }}
             placeholder="What do you need to do?"
           />
+          {titleError && (
+            <span id="task-name-error" className="field-error" role="alert">
+              Enter a task name.
+            </span>
+          )}
         </label>
         <div className="form-row">
           <label>
