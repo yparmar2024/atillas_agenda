@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { LayoutDashboard, Timer, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Timer, Sparkles, Shirt } from 'lucide-react';
 import '../styles/shell.css';
-export type View = 'workspace' | 'focus';
+export type View = 'workspace' | 'focus' | 'wardrobe';
 type Props = {
   view: View;
   onNavigate: (view: View) => void;
@@ -48,13 +48,23 @@ export function AppShell({
             <Timer size={19} /> Focus room{' '}
             {running && <span className="live-dot" />}
           </button>
+          <button
+            className={view === 'wardrobe' ? 'active' : ''}
+            onClick={() => onNavigate('wardrobe')}
+          >
+            <Shirt size={19} /> Wardrobe
+          </button>
         </nav>
       </aside>
       <main>
         <header>
           <div className="breadcrumb">
             Your space <span>/</span>{' '}
-            {view === 'workspace' ? 'Workspace' : 'Focus room'}
+            {view === 'workspace'
+              ? 'Workspace'
+              : view === 'focus'
+                ? 'Focus room'
+                : 'Wardrobe'}
           </div>
           <div className="points">
             <Sparkles size={16} />

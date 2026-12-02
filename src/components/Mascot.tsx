@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import '../styles/mascot.css';
 type MascotState = 'idle' | 'walking' | 'studying' | 'celebrating';
-export function Mascot({ state = 'idle' }: { state?: MascotState }) {
+export type EquippedItems = {
+  outfit?: 'jersey';
+  neck?: 'bow-tie';
+  head?: 'bucket-hat';
+};
+export function Mascot({
+  state = 'idle',
+  equippedItems = {},
+}: {
+  state?: MascotState;
+  equippedItems?: EquippedItems;
+}) {
   const previous = useRef(state);
   const [loweringBook, setLoweringBook] = useState(false);
   useEffect(() => {
@@ -54,32 +65,36 @@ export function Mascot({ state = 'idle' }: { state?: MascotState }) {
             d="M65 112l-27-10c-1 17 7 28 20 35-1 27 19 49 51 50 37 1 60-21 58-49-2-25-26-38-55-37z"
             fill="#fffdf5"
           />
-          <path d="M72 112q39-20 78 0l8 53q-43 22-91-1z" fill="#a32638" />
-          <path d="M91 108q20 17 40-1" stroke="#f4e9e7" />
-          <text
-            x="113"
-            y="140"
-            fill="white"
-            stroke="none"
-            textAnchor="middle"
-            fontSize="12"
-            fontWeight="700"
-            fontFamily="sans-serif"
-          >
-            STEVENS
-          </text>
-          <text
-            x="113"
-            y="160"
-            fill="white"
-            stroke="none"
-            textAnchor="middle"
-            fontSize="18"
-            fontWeight="700"
-            fontFamily="sans-serif"
-          >
-            00
-          </text>
+          {equippedItems.outfit === 'jersey' && (
+            <g>
+              <path d="M72 112q39-20 78 0l8 53q-43 22-91-1z" fill="#a32638" />
+              <path d="M91 108q20 17 40-1" stroke="#f4e9e7" />
+              <text
+                x="113"
+                y="140"
+                fill="white"
+                stroke="none"
+                textAnchor="middle"
+                fontSize="12"
+                fontWeight="700"
+                fontFamily="sans-serif"
+              >
+                STEVENS
+              </text>
+              <text
+                x="113"
+                y="160"
+                fill="white"
+                stroke="none"
+                textAnchor="middle"
+                fontSize="18"
+                fontWeight="700"
+                fontFamily="sans-serif"
+              >
+                00
+              </text>
+            </g>
+          )}
           <g className="duck-head">
             <path
               d="M101 108C78 95 76 62 89 42c12-20 42-25 62-13 23 13 26 48 9 68-13 16-39 20-59 11z"
