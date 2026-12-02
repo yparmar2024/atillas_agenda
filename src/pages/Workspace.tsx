@@ -1,9 +1,10 @@
 import { Plus, BookOpen } from 'lucide-react';
-import { Mascot } from '../components/Mascot';
+import { Mascot, type EquippedItems } from '../components/Mascot';
 import { TaskBoard } from '../features/tasks/TaskBoard';
 import type { Task, Status } from '../features/tasks/model';
 import '../styles/workspace.css';
 type Props = {
+  equippedItems: EquippedItems;
   tasks: Task[];
   celebrate: boolean;
   onMove: (task: Task, status: Status) => void;
@@ -13,6 +14,7 @@ type Props = {
 };
 export function Workspace({
   tasks,
+  equippedItems,
   celebrate,
   onMove,
   onDelete,
@@ -56,7 +58,10 @@ export function Workspace({
           <p>Attila’s here while you work.</p>
         </div>
         <div className="desk-line" />
-        <Mascot state={celebrate ? 'celebrating' : 'studying'} />
+        <Mascot
+          equippedItems={equippedItems}
+          state={celebrate ? 'celebrating' : 'studying'}
+        />
       </section>
     </div>
   );

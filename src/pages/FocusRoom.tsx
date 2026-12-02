@@ -1,16 +1,23 @@
 import { useState } from 'react';
 import { Sparkles, Sun, Moon, Pause, Play, RotateCcw } from 'lucide-react';
-import { Mascot } from '../components/Mascot';
+import { Mascot, type EquippedItems } from '../components/Mascot';
 import { appConfig, sessionReward } from '../config';
 import type { TimerState } from '../hooks/useTimer';
 import '../styles/focus.css';
 type Props = {
+  equippedItems: EquippedItems;
   timer: TimerState;
   night: boolean;
   onToggleNight: () => void;
   celebrate: boolean;
 };
-export function FocusRoom({ timer, night, onToggleNight, celebrate }: Props) {
+export function FocusRoom({
+  timer,
+  night,
+  onToggleNight,
+  celebrate,
+  equippedItems,
+}: Props) {
   const [custom, setCustom] = useState(false);
   const [minutes, setMinutes] = useState('');
   const { duration, seconds, running, sessions, toggle, reset, addDuration } =
@@ -131,6 +138,7 @@ export function FocusRoom({ timer, night, onToggleNight, celebrate }: Props) {
         </div>
         <div className={`scene-duck ${running && !celebrate ? 'roaming' : ''}`}>
           <Mascot
+            equippedItems={equippedItems}
             state={celebrate ? 'celebrating' : running ? 'walking' : 'idle'}
           />
         </div>
