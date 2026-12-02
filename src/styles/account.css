@@ -1,0 +1,29 @@
+.account-screen {
+  max-width: 440px;
+  margin: 12vh auto;
+  padding: 24px;
+}
+.account-screen form {
+  display: grid;
+  gap: 14px;
+  margin: 24px 0 12px;
+}
+.account-screen label {
+  display: grid;
+  gap: 6px;
+}
+.account-screen input {
+  padding: 10px;
+  border: 1px solid #cdd5dd;
+  border-radius: 4px;
+}
+.account-bar {
+  padding: 10px 24px;
+  background: #edf2f6;
+  color: #536273;
+  font-size: 13px;
+}
+.account-bar button {
+  margin-left: 8px;
+  text-decoration: underline;
+}
