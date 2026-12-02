@@ -15,6 +15,7 @@ export function TaskDialog({ onCreate, onClose, task }: Props) {
   const [subject, setSubject] = useState(
     task?.subject ?? appConfig.taskCategories[0],
   );
+  const [dueDate, setDueDate] = useState(task?.dueDate ?? '');
   const [notes, setNotes] = useState(task?.notes ?? '');
   const [status, setStatus] = useState<Status>(task?.status ?? 'todo');
   return (
@@ -46,6 +47,7 @@ export function TaskDialog({ onCreate, onClose, task }: Props) {
             title: title.trim(),
             subject,
             notes: notes.trim(),
+            dueDate: dueDate || undefined,
             status,
           });
           if (!created) return;
@@ -103,6 +105,14 @@ export function TaskDialog({ onCreate, onClose, task }: Props) {
             </label>
           )}
         </div>
+        <label>
+          Due date <span className="field-hint">Optional</span>
+          <input
+            type="date"
+            value={dueDate}
+            onChange={(event) => setDueDate(event.target.value)}
+          />
+        </label>
         <label>
           Notes <span className="field-hint">Optional</span>
           <textarea
