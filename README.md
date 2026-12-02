@@ -14,9 +14,9 @@ The goal is a polished, accessible experience that makes it easy to start workin
 
 ## Current scope
 
-The starting version includes a personal task board with editable notes, categories, and deletion confirmation; a stackable focus timer with custom minutes; points; and an animated duck companion. Progress currently lasts only for the open visit and resets when the page is refreshed or closed.
+The starting version includes a personal task board with editable notes, categories, and deletion confirmation; a stackable focus timer with custom minutes; points; and an animated duck companion. Progress is saved when Supabase is configured; otherwise it lasts only for the open visit.
 
-Saved progress and sign-in are planned for a later stage. More mascot accessories, shared boards, and interactions between students’ mascots are also future features.
+More mascot accessories, shared boards, and interactions between students’ mascots are also future features.
 
 ## Local development
 
@@ -51,3 +51,16 @@ When deployment is added, deploy only the protected production branch after succ
 ## About the project
 
 Attila’s Agenda is a team project for SSW555 at Stevens Institute of Technology. Practicing Agile and Scrum is the central goal: building in small increments, reviewing working features, collecting feedback, and improving how the team works together.
+
+## Accounts and saved progress
+
+When Supabase is configured, students sign in with an email link or Google. Tasks, task XP, focus points, purchases and equipped items are saved to their private account. The running timer remains on this device and resets on refresh. Without Supabase configuration, the app runs in local-only mode and progress resets on refresh.
+
+To configure a deployment:
+
+1. Create a Supabase project and apply `supabase/migrations/20261201000000_progress.sql` using the SQL editor or Supabase migration tooling.
+2. In Supabase Auth URL configuration, set the Site URL to the deployed app origin and add the exact deployed origin and local development origin (for example `http://localhost:5173`) to the redirect allow list. Add each Vercel preview origin you intend to use.
+3. Enable email and Google providers. Configure Google OAuth credentials in Supabase; in Google Cloud, register the Supabase callback shown in the provider settings (`https://<project-ref>.supabase.co/auth/v1/callback`) as an authorized redirect URI. Configure production SMTP for public email links; the default service is intended for limited testing. See [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp) and [redirect URL guidance](https://supabase.com/docs/guides/auth/redirect-urls).
+4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel for the appropriate environments (and in a local `.env.local` for development). Use the public publishable key only; never put a service role or secret key in frontend environment variables. Redeploy after changing Vercel variables.
+
+No hosted Supabase project or Vercel deployment is configured by this repository. Account data from local-only mode is not uploaded automatically.
