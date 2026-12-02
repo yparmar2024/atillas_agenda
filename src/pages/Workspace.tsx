@@ -32,7 +32,7 @@ export function Workspace({
           </h1>
           <p>Plan your work. Move tasks as you go.</p>
         </div>
-        <button className="primary" onClick={() => onAdd()}>
+        <button className="primary" id="new-task" onClick={() => onAdd()}>
           <Plus size={17} /> New task
         </button>
       </div>

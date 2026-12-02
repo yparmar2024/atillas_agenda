@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import type { Task, Status } from './model';
 import { TaskCard } from './TaskCard';
 type Props = {
@@ -7,6 +8,14 @@ type Props = {
   onEdit: (task: Task) => void;
 };
 export function TaskBoard({ tasks, onMove, onDelete, onEdit }: Props) {
+  const moveFocus = useRef<string | null>(null);
+  const controls = useRef(new Map<string, HTMLSelectElement>());
+  useLayoutEffect(() => {
+    if (moveFocus.current) {
+      controls.current.get(moveFocus.current)?.focus();
+      moveFocus.current = null;
+    }
+  }, [tasks]);
   return (
     <section className="board" aria-label="Task board">
       {(['todo', 'doing', 'done'] as Status[]).map((status, i) => (
@@ -35,6 +44,14 @@ export function TaskBoard({ tasks, onMove, onDelete, onEdit }: Props) {
                 <TaskCard
                   key={task.id}
                   task={task}
+                  onMove={(status) => {
+                    moveFocus.current = task.id;
+                    onMove(task, status);
+                  }}
+                  statusRef={(element) => {
+                    if (element) controls.current.set(task.id, element);
+                    else controls.current.delete(task.id);
+                  }}
                   onDelete={onDelete}
                   onEdit={onEdit}
                 />
