@@ -56,13 +56,13 @@ export function TaskBoard({ tasks, onMove, onDelete, onEdit }: Props) {
                   onEdit={onEdit}
                 />
               ))}
-            {!tasks.some((t) => t.status === status) && (
+            {tasks.length > 0 && !tasks.some((t) => t.status === status) && (
               <div className="empty-column">
                 {status === 'done'
                   ? 'Completed tasks appear here.'
                   : status === 'doing'
                     ? 'Move a task here when you start working.'
-                    : 'Add your first task to get started.'}
+                    : 'Tasks to do appear here.'}
               </div>
             )}
           </div>
