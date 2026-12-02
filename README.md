@@ -54,13 +54,13 @@ Attila’s Agenda is a team project for SSW555 at Stevens Institute of Technolog
 
 ## Accounts and saved progress
 
-When Supabase is configured, students sign in with an email link. Tasks, task XP, focus points, purchases and equipped items are saved to their private account. The running timer remains on this device and resets on refresh. Without Supabase configuration, the app runs in local-only mode and progress resets on refresh.
+When Supabase is configured, the demo uses one shared account with an email and password. Everyone using that account sees the same tasks, XP, focus points, purchases, and equipped items. The running timer remains on this device and resets on refresh. Without Supabase configuration, the app runs in local-only mode and progress resets on refresh.
 
 To configure a deployment:
 
 1. Create a Supabase project and apply `supabase/migrations/20261201000000_progress.sql` using the SQL editor or Supabase migration tooling.
-2. In Supabase Auth URL configuration, set the Site URL to the deployed app origin and add the exact deployed origin and local development origin (for example `http://localhost:5173`) to the redirect allow list. Add each Vercel preview origin you intend to use.
-3. Enable the Email provider and allow new signups. Configure custom SMTP to send sign-in links to users outside the Supabase project team. The default mailer can send test links to project team members. See [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp).
-4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel for the appropriate environments (and in a local `.env.local` for development). Use the public publishable key only; never put a service role or secret key in frontend environment variables. Redeploy after changing Vercel variables.
+2. In Supabase **Authentication → Users**, create one user with an email, a generated password, and **Auto Confirm User** enabled. Keep the credentials with the demo team.
+3. In **Authentication → Sign In / Providers**, enable the Email provider and turn off **Allow new users to sign up**. The pre-created account signs in without an email delivery service.
+4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel for the appropriate environments (and in a local `.env.local` for development). Use only the publishable key in the frontend. Redeploy after changing Vercel variables.
 
 No hosted Supabase project or Vercel deployment is configured by this repository. Account data from local-only mode is not uploaded automatically.
