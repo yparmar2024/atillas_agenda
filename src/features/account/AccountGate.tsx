@@ -7,7 +7,7 @@ type Props = { children: (userId: string | null) => ReactNode };
 export function AccountGate({ children }: Props) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(!!supabase);
-  const [email, setEmail] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
   const [message, setMessage] = useState('');
   useEffect(() => {
     if (!supabase) return;
@@ -38,7 +38,7 @@ export function AccountGate({ children }: Props) {
           Signed in as {session.user.email}{' '}
           <button
             onClick={() =>
-              void client.auth.signOut().then(({ error }) => {
+              void client.auth.signOut({ scope: 'local' }).then(({ error }) => {
                 if (error) setMessage(error.message);
               })
             }
@@ -52,44 +52,44 @@ export function AccountGate({ children }: Props) {
   return (
     <main className="account-screen">
       <h1>Attila’s Agenda</h1>
-      <p>Sign in to keep your tasks and progress across devices.</p>
+      <p>Sign in with the demo account to access the shared workspace.</p>
       <form
         onSubmit={async (event) => {
           event.preventDefault();
+          const credentials = new FormData(event.currentTarget);
           setMessage('');
-          const { error } = await client.auth.signInWithOtp({
-            email,
-            options: { emailRedirectTo: window.location.origin },
-          });
-          setMessage(
-            error ? error.message : 'Check your email for a sign-in link.',
-          );
+          setSigningIn(true);
+          try {
+            const { error } = await client.auth.signInWithPassword({
+              email: String(credentials.get('email')).trim(),
+              password: String(credentials.get('password')),
+            });
+            if (error) setMessage(error.message);
+          } catch {
+            setMessage('Could not sign in. Try again.');
+          } finally {
+            setSigningIn(false);
+          }
         }}
       >
         <label>
-          Email{' '}
+          Email
+          <input name="email" type="email" autoComplete="username" required />
+        </label>
+        <label>
+          Password
           <input
-            type="email"
+            name="password"
+            type="password"
+            autoComplete="current-password"
             required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
           />
         </label>
-        <button className="primary">Send sign-in link</button>
+        <button className="primary" disabled={signingIn}>
+          {signingIn ? 'Signing in…' : 'Sign in'}
+        </button>
       </form>
-      <button
-        className="secondary"
-        onClick={async () => {
-          const { error } = await client.auth.signInWithOAuth({
-            provider: 'google',
-            options: { redirectTo: window.location.origin },
-          });
-          if (error) setMessage(error.message);
-        }}
-      >
-        Continue with Google
-      </button>
-      {message && <p role="status">{message}</p>}
+      {message && <p role="alert">{message}</p>}
     </main>
   );
 }
