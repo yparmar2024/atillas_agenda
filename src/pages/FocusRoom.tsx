@@ -20,6 +20,7 @@ export function FocusRoom({
 }: Props) {
   const [custom, setCustom] = useState(false);
   const [minutes, setMinutes] = useState('');
+  const [minutesError, setMinutesError] = useState(false);
   const { duration, seconds, running, sessions, toggle, reset, addDuration } =
     timer;
   return (
@@ -64,14 +65,17 @@ export function FocusRoom({
           {custom && (
             <form
               className="custom-timer"
+              noValidate
               onSubmit={(event) => {
                 event.preventDefault();
                 if (
                   !/^[0-9]+$/.test(minutes) ||
                   Number(minutes) < 1 ||
                   Number(minutes) > 180
-                )
+                ) {
+                  setMinutesError(true);
                   return;
+                }
                 addDuration(Number(minutes));
                 setMinutes('');
                 setCustom(false);
@@ -87,25 +91,28 @@ export function FocusRoom({
                   placeholder="1–180"
                   autoFocus
                   required
-                  aria-describedby="custom-time-hint"
+                  aria-invalid={minutesError}
+                  aria-describedby={
+                    minutesError ? 'custom-time-error' : 'custom-time-hint'
+                  }
                   value={minutes}
-                  onChange={(event) => setMinutes(event.target.value)}
+                  onChange={(event) => {
+                    setMinutes(event.target.value);
+                    setMinutesError(false);
+                  }}
                 />
                 <span>min</span>
               </label>
-              <button
-                type="submit"
-                disabled={
-                  !/^[0-9]+$/.test(minutes) ||
-                  Number(minutes) < 1 ||
-                  Number(minutes) > 180
-                }
-              >
-                Add time
-              </button>
-              <small id="custom-time-hint">
-                Add 1–180 minutes to your session.
-              </small>
+              <button type="submit">Add time</button>
+              {minutesError ? (
+                <small id="custom-time-error" role="alert">
+                  Enter a whole number from 1 to 180.
+                </small>
+              ) : (
+                <small id="custom-time-hint">
+                  Add 1–180 minutes to your session.
+                </small>
+              )}
             </form>
           )}
           <div
