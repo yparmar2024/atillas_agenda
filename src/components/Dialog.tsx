@@ -10,7 +10,11 @@ export function Dialog({ children, titleId, onClose }: Props) {
     dialog?.showModal();
     return () => {
       dialog?.close();
-      if (previous instanceof HTMLElement) previous.focus();
+      queueMicrotask(() => {
+        if (previous instanceof HTMLElement && previous.isConnected)
+          previous.focus();
+        else document.getElementById('new-task')?.focus();
+      });
     };
   }, []);
   return (
