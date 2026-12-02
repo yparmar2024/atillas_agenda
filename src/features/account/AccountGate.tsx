@@ -52,7 +52,10 @@ export function AccountGate({ children }: Props) {
   return (
     <main className="account-screen">
       <h1>Attila’s Agenda</h1>
-      <p>Sign in to keep your tasks and progress across devices.</p>
+      <p>
+        Sign in with an email link to keep your tasks and progress across
+        devices.
+      </p>
       <form
         onSubmit={async (event) => {
           event.preventDefault();
@@ -77,18 +80,6 @@ export function AccountGate({ children }: Props) {
         </label>
         <button className="primary">Send sign-in link</button>
       </form>
-      <button
-        className="secondary"
-        onClick={async () => {
-          const { error } = await client.auth.signInWithOAuth({
-            provider: 'google',
-            options: { redirectTo: window.location.origin },
-          });
-          if (error) setMessage(error.message);
-        }}
-      >
-        Continue with Google
-      </button>
       {message && <p role="status">{message}</p>}
     </main>
   );

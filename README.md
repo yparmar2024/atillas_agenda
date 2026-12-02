@@ -54,13 +54,13 @@ Attila’s Agenda is a team project for SSW555 at Stevens Institute of Technolog
 
 ## Accounts and saved progress
 
-When Supabase is configured, students sign in with an email link or Google. Tasks, task XP, focus points, purchases and equipped items are saved to their private account. The running timer remains on this device and resets on refresh. Without Supabase configuration, the app runs in local-only mode and progress resets on refresh.
+When Supabase is configured, students sign in with an email link. Tasks, task XP, focus points, purchases and equipped items are saved to their private account. The running timer remains on this device and resets on refresh. Without Supabase configuration, the app runs in local-only mode and progress resets on refresh.
 
 To configure a deployment:
 
 1. Create a Supabase project and apply `supabase/migrations/20261201000000_progress.sql` using the SQL editor or Supabase migration tooling.
 2. In Supabase Auth URL configuration, set the Site URL to the deployed app origin and add the exact deployed origin and local development origin (for example `http://localhost:5173`) to the redirect allow list. Add each Vercel preview origin you intend to use.
-3. Enable email and Google providers. Configure Google OAuth credentials in Supabase; in Google Cloud, register the Supabase callback shown in the provider settings (`https://<project-ref>.supabase.co/auth/v1/callback`) as an authorized redirect URI. Configure production SMTP for public email links; the default service is intended for limited testing. See [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp) and [redirect URL guidance](https://supabase.com/docs/guides/auth/redirect-urls).
+3. Enable the Email provider and allow new signups. Configure custom SMTP to send sign-in links to users outside the Supabase project team. The default mailer can send test links to project team members. See [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp).
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel for the appropriate environments (and in a local `.env.local` for development). Use the public publishable key only; never put a service role or secret key in frontend environment variables. Redeploy after changing Vercel variables.
 
 No hosted Supabase project or Vercel deployment is configured by this repository. Account data from local-only mode is not uploaded automatically.
