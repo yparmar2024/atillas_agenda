@@ -1,0 +1,53 @@
+.wardrobe-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  margin-top: 32px;
+}
+.wardrobe-preview {
+  background: #e6eee7;
+  border-radius: 20px;
+  min-width: 240px;
+  min-height: 270px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #526c5a;
+  font-weight: 700;
+}
+.wardrobe-items {
+  flex: 1;
+  max-width: 560px;
+}
+.wardrobe-items h2 {
+  margin: 0 0 18px;
+  font-size: 20px;
+}
+.wardrobe-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid #ddd;
+  padding: 20px 0;
+}
+.wardrobe-item h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+.wardrobe-item p {
+  margin: 0;
+  color: #66736a;
+}
+@media (max-width: 650px) {
+  .wardrobe-layout {
+    flex-direction: column;
+    gap: 24px;
+  }
+  .wardrobe-preview,
+  .wardrobe-items {
+    width: 100%;
+  }
+}

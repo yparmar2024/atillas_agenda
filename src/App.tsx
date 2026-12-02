@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { AppShell, type View } from './components/AppShell';
 import { Workspace } from './pages/Workspace';
+import { Wardrobe } from './pages/Wardrobe';
+import type { EquippedItems } from './components/Mascot';
 import { FocusRoom } from './pages/FocusRoom';
 import { Dialog } from './components/Dialog';
 import { TaskDialog } from './features/tasks/TaskDialog';
@@ -14,6 +16,7 @@ import {
   saveTask,
 } from './features/tasks/operations';
 export function App() {
+  const [equippedItems, setEquippedItems] = useState<EquippedItems>({});
   const [view, setView] = useState<View>('workspace');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [points, setPoints] = useState(0);
@@ -64,6 +67,7 @@ export function App() {
       >
         {view === 'workspace' ? (
           <Workspace
+            equippedItems={equippedItems}
             tasks={tasks}
             celebrate={celebrate}
             onMove={moveTask}
@@ -79,13 +83,16 @@ export function App() {
               setModal(true);
             }}
           />
-        ) : (
+        ) : view === 'focus' ? (
           <FocusRoom
+            equippedItems={equippedItems}
             timer={timer}
             night={night}
             onToggleNight={() => setNight((night) => !night)}
             celebrate={celebrate}
           />
+        ) : (
+          <Wardrobe equippedItems={equippedItems} onEquip={setEquippedItems} />
         )}
       </AppShell>
       {modal && (
