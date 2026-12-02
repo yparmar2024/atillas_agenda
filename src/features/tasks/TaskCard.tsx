@@ -24,11 +24,11 @@ export function TaskCard({ task, onEdit, onDelete }: Props) {
         <span>
           {task.rewarded ? (
             <>
-              <Check size={13} /> Earned {appConfig.rewards.task} pts
+              <Check size={13} /> Earned {appConfig.rewards.task} XP
             </>
           ) : (
             <>
-              <Sparkles size={13} /> {appConfig.rewards.task} pts
+              <Sparkles size={13} /> {appConfig.rewards.task} XP
             </>
           )}
         </span>
